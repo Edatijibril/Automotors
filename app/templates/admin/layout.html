@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Admin — SM Motors{% endblock %}</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="admin-body">
+  <div class="admin-shell">
+    <div class="admin-sidebar-backdrop" id="adminSidebarBackdrop"></div>
+
+    <aside class="admin-sidebar" id="adminSidebar">
+      <a href="{{ url_for('main.index') }}" class="admin-sidebar-logo">
+        <img src="{{ url_for('static', filename='images/logo-mark.png') }}" alt="SM Motors">
+        <span>SM <strong>Motors</strong></span>
+      </a>
+
+      <nav class="admin-sidebar-nav">
+        <a href="{{ url_for('admin.dashboard') }}" class="{% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+          <span class="nav-icon">&#9635;</span> Dashboard
+        </a>
+        <a href="{{ url_for('admin.add_car') }}" class="{% if request.endpoint == 'admin.add_car' %}active{% endif %}">
+          <span class="nav-icon">&#43;</span> Add Car
+        </a>
+        <a href="{{ url_for('main.index') }}" target="_blank">
+          <span class="nav-icon">&#8599;</span> View Live Site
+        </a>
+      </nav>
+
+      <div class="admin-sidebar-footer">
+        <div class="admin-user-chip">
+          <span class="admin-user-avatar">{{ current_user.name[:1] }}</span>
+          <span class="admin-user-name">{{ current_user.name }}</span>
+        </div>
+        <a href="{{ url_for('auth.logout') }}" class="admin-logout-link">Log out</a>
+      </div>
+    </aside>
+
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <button class="admin-nav-toggle" id="adminNavToggle" aria-label="Toggle menu">
+          <span></span><span></span><span></span>
+        </button>
+        <h1>{% block admin_title %}Dashboard{% endblock %}</h1>
+      </header>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-wrap flash-wrap-admin">
+            {% for category, message in messages %}
+              <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <div class="admin-content">
+        {% block admin_content %}{% endblock %}
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

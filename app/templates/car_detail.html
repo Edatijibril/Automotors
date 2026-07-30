@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ car.title }} — SM Motors{% endblock %}
+{% block content %}
+
+<section class="section detail-section">
+  <div class="container">
+    <a href="{{ url_for('main.index') }}" class="back-link">&larr; Back to listings</a>
+
+    <div class="detail-grid">
+      <div class="detail-media">
+        {% if car.image_filename %}
+          <img src="{{ url_for('static', filename='uploads/' ~ car.image_filename) }}" alt="{{ car.title }}">
+        {% else %}
+          <div class="car-card-placeholder large">No photo available</div>
+        {% endif %}
+        {% if car.status == 'sold' %}
+          <span class="sold-ribbon large">Sold</span>
+        {% endif %}
+      </div>
+
+      <div class="detail-info">
+        <span class="price-rating price-rating--{{ car.price_rating|lower|replace(' ', '-') }}">{{ car.price_rating }}</span>
+        <h1>{{ car.title }}</h1>
+        <div class="detail-price">{{ car.formatted_price }}</div>
+        <div class="detail-location">{{ car.location }} &middot; Posted {{ car.posted_at.strftime('%B %d, %Y') if car.posted_at else '' }}</div>
+
+        <div class="spec-table">
+          <div class="spec-row"><span>Mileage</span><strong>{{ car.formatted_mileage }}</strong></div>
+          <div class="spec-row"><span>Transmission</span><strong>{{ car.transmission }}</strong></div>
+          <div class="spec-row"><span>Fuel Type</span><strong>{{ car.fuel_type }}</strong></div>
+          <div class="spec-row"><span>Condition</span><strong>{{ car.condition }}</strong></div>
+          <div class="spec-row"><span>Category</span><strong>{{ car.category }}</strong></div>
+          <div class="spec-row"><span>Year</span><strong>{{ car.year }}</strong></div>
+        </div>
+
+        {% if car.description %}
+          <div class="detail-description">
+            <h3>Description</h3>
+            <p>{{ car.description }}</p>
+          </div>
+        {% endif %}
+
+        {% if car.status == 'sold' %}
+          <div class="notice notice-sold">This car has been sold.</div>
+        {% else %}
+          <a href="#" class="btn btn-primary btn-large">Contact Seller</a>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if similar %}
+      <div class="section-head" style="margin-top: 3rem;">
+        <h2>Similar cars</h2>
+      </div>
+      <div class="car-grid">
+        {% for car in similar %}
+          {% include "_car_card.html" %}
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}

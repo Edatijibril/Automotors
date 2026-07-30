@@ -1,0 +1,116 @@
+{% extends "admin/layout.html" %}
+{% block title %}{% if car %}Edit Car{% else %}Add Car{% endif %} — SM Motors{% endblock %}
+{% block admin_title %}{% if car %}Edit {{ car.title }}{% else %}Add a New Car{% endif %}{% endblock %}
+{% block admin_content %}
+
+<a href="{{ url_for('admin.dashboard') }}" class="back-link">&larr; Back to dashboard</a>
+
+<form method="post" enctype="multipart/form-data" class="car-form admin-card">
+  <div class="form-grid">
+    <label>
+      <span>Make *</span>
+      <select name="make" required>
+        {% for m in makes %}
+          <option value="{{ m }}" {% if car and car.make == m %}selected{% endif %}>{{ m }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>
+      <span>Model *</span>
+      <input type="text" name="model" required value="{{ car.model if car else '' }}" placeholder="e.g. Camry LE">
+    </label>
+
+    <label>
+      <span>Year *</span>
+      <input type="number" name="year" required min="1980" max="2030" value="{{ car.year if car else '' }}">
+    </label>
+
+    <label>
+      <span>Price (&#8358;) *</span>
+      <input type="number" name="price" required min="0" step="1000" value="{{ car.price if car else '' }}">
+    </label>
+
+    <label>
+      <span>Mileage (km)</span>
+      <input type="number" name="mileage_km" min="0" value="{{ car.mileage_km if car else 0 }}">
+    </label>
+
+    <label>
+      <span>Transmission</span>
+      <select name="transmission">
+        {% for t in transmissions %}
+          <option value="{{ t }}" {% if car and car.transmission == t %}selected{% endif %}>{{ t }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>
+      <span>Fuel Type</span>
+      <select name="fuel_type">
+        {% for f in fuel_types %}
+          <option value="{{ f }}" {% if car and car.fuel_type == f %}selected{% endif %}>{{ f }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>
+      <span>Category</span>
+      <select name="category">
+        {% for c in categories %}
+          <option value="{{ c }}" {% if car and car.category == c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>
+      <span>Condition</span>
+      <select name="condition">
+        {% for c in conditions %}
+          <option value="{{ c }}" {% if car and car.condition == c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>
+      <span>Price Rating</span>
+      <select name="price_rating">
+        {% for p in price_ratings %}
+          <option value="{{ p }}" {% if car and car.price_rating == p %}selected{% endif %}>{{ p }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>
+      <span>Location</span>
+      <input type="text" name="location" value="{{ car.location if car else 'Lagos, Nigeria' }}">
+    </label>
+
+    <label class="checkbox-label">
+      <input type="checkbox" name="is_featured" {% if car and car.is_featured %}checked{% endif %}>
+      <span>Show in Featured listings</span>
+    </label>
+  </div>
+
+  <label class="full-width">
+    <span>Description</span>
+    <textarea name="description" rows="4" placeholder="Any extra detail buyers should know...">{{ car.description if car else '' }}</textarea>
+  </label>
+
+  <label class="full-width">
+    <span>Photo {% if not car %}*{% endif %}</span>
+    <input type="file" name="image" accept="image/png, image/jpeg, image/webp" {% if not car %}required{% endif %} id="imageInput">
+    {% if car and car.image_filename %}
+      <img src="{{ url_for('static', filename='uploads/' ~ car.image_filename) }}" alt="Current photo" class="current-photo">
+      <span class="field-hint">Leave empty to keep the current photo.</span>
+    {% endif %}
+    <img id="imagePreview" class="current-photo" style="display:none;">
+  </label>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary btn-large">{% if car %}Save Changes{% else %}Add Car{% endif %}</button>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-ghost">Cancel</a>
+  </div>
+</form>
+
+{% endblock %}

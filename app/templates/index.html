@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <span class="eyebrow">Driven by Trust, Powered by Quality</span>
+      <h1>Find Your Perfect Car</h1>
+      <p>Thousands of cars. Great prices. Trusted sellers.</p>
+    </div>
+
+    <form class="search-panel" method="get" action="{{ url_for('main.index') }}">
+      <div class="search-grid">
+        <label>
+          <span>Make</span>
+          <select name="make">
+            <option value="">Any Make</option>
+            {% for m in makes %}
+              <option value="{{ m }}" {% if filters.get('make') == m %}selected{% endif %}>{{ m }}</option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <label>
+          <span>Model</span>
+          <input type="text" name="model" placeholder="e.g. Camry" value="{{ filters.get('model', '') }}">
+        </label>
+
+        <label>
+          <span>Min Price (&#8358;)</span>
+          <input type="number" name="min_price" placeholder="Min Price" value="{{ filters.get('min_price', '') }}">
+        </label>
+
+        <label>
+          <span>Max Price (&#8358;)</span>
+          <input type="number" name="max_price" placeholder="Max Price" value="{{ filters.get('max_price', '') }}">
+        </label>
+
+        <label>
+          <span>Condition</span>
+          <select name="condition">
+            <option value="">Any Condition</option>
+            <option value="New" {% if filters.get('condition') == 'New' %}selected{% endif %}>New</option>
+            <option value="Used" {% if filters.get('condition') == 'Used' %}selected{% endif %}>Used</option>
+          </select>
+        </label>
+
+        <button type="submit" class="btn btn-primary search-btn">Search Cars</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="section" id="categories">
+  <div class="container">
+    <div class="section-head">
+      <h2>Browse by category</h2>
+    </div>
+    <div class="category-strip">
+      {% for cat in CATEGORIES %}
+        <a href="{{ url_for('main.index', category=cat) }}" class="category-pill {% if filters.get('category') == cat %}active{% endif %}">
+          <span class="category-name">{{ cat }}</span>
+          <span class="category-count">{{ category_counts.get(cat, 0) }} Cars</span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% if featured and not filters %}
+<section class="section section-muted">
+  <div class="container">
+    <div class="section-head">
+      <h2>Featured listings</h2>
+    </div>
+    <div class="car-grid">
+      {% for car in featured %}
+        {% include "_car_card.html" %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2>{% if filters.get('status') == 'sold' %}Recently sold{% else %}All listings{% endif %}</h2>
+      <span class="result-count">{{ pagination.total }} car{{ 's' if pagination.total != 1 else '' }} found</span>
+    </div>
+
+    {% if cars %}
+      <div class="car-grid">
+        {% for car in cars %}
+          {% include "_car_card.html" %}
+        {% endfor %}
+      </div>
+
+      {% if pagination.pages > 1 %}
+      <nav class="pagination">
+        {% if pagination.has_prev %}
+          <a href="{{ url_for('main.index', page=pagination.prev_num, **filters) }}" class="page-link">&larr; Prev</a>
+        {% endif %}
+        <span class="page-current">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+        {% if pagination.has_next %}
+          <a href="{{ url_for('main.index', page=pagination.next_num, **filters) }}" class="page-link">Next &rarr;</a>
+        {% endif %}
+      </nav>
+      {% endif %}
+    {% else %}
+      <div class="empty-state">
+        <p>No cars match your search right now.</p>
+        <a href="{{ url_for('main.index') }}" class="btn btn-ghost">Clear filters</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}

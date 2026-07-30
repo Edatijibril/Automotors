@@ -1,0 +1,35 @@
+<article class="car-card {% if car.status == 'sold' %}is-sold{% endif %}">
+  <a href="{{ url_for('main.car_detail', car_id=car.id) }}" class="car-card-media">
+    {% if car.image_filename %}
+      <img src="{{ url_for('static', filename='uploads/' ~ car.image_filename) }}" alt="{{ car.title }}" loading="lazy">
+    {% else %}
+      <div class="car-card-placeholder">No photo</div>
+    {% endif %}
+
+    {% if car.status == 'sold' %}
+      <span class="sold-ribbon">Sold</span>
+    {% endif %}
+
+    <span class="fav-btn" aria-hidden="true">&#9825;</span>
+
+    <span class="price-rating price-rating--{{ car.price_rating|lower|replace(' ', '-') }}">{{ car.price_rating }}</span>
+  </a>
+
+  <div class="car-card-body">
+    <a href="{{ url_for('main.car_detail', car_id=car.id) }}" class="car-card-title">{{ car.title }}</a>
+    <div class="car-card-price">{{ car.formatted_price }}</div>
+
+    <div class="spec-strip">
+      <span>{{ car.formatted_mileage }}</span>
+      <span class="spec-divider">&middot;</span>
+      <span>{{ car.transmission }}</span>
+      <span class="spec-divider">&middot;</span>
+      <span>{{ car.fuel_type }}</span>
+    </div>
+
+    <div class="car-card-footer">
+      <span class="car-location">{{ car.location }}</span>
+      <span class="car-posted">{{ car.posted_at.strftime('%b %d') if car.posted_at else '' }}</span>
+    </div>
+  </div>
+</article>
