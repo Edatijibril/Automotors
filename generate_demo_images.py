@@ -12,7 +12,8 @@ import os
 import random
 from PIL import Image, ImageDraw
 
-OUT_DIR = os.path.join("app", "static", "uploads")
+_PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
+OUT_DIR = os.path.join(_PROJECT_ROOT, "app", "static", "uploads")
 os.makedirs(OUT_DIR, exist_ok=True)
 
 W, H = 900, 675  # 4:3 to match the car card aspect ratio
